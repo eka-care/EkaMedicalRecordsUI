@@ -50,7 +50,9 @@ struct EditBottomSheetView: View {
     _isEditBottomSheetPresented = isEditBottomSheetPresented
     self.recordPresentationState = recordPresentationState
     sheetMode = initialData.sheetMode
-    _selectedDocumentType = .init(initialValue: initialData.documentType)
+    _selectedDocumentType = .init(
+      initialValue: Self.isExcluded(initialData.documentType) ? nil : initialData.documentType
+    )
     _documentDate = .init(initialValue: initialData.documentDate ?? Date())
     _selectedCaseModel = .init(initialValue: initialData.cases.first)
     self.isAbhaToggleEnabled = !initialData.isAbhaLinked
@@ -190,6 +192,19 @@ extension EditBottomSheetView {
     .tint(Color(UIColor.systemGreen))
   }
     
+  private static let excludedDocumentTypeIds: Set<String> = ["EKAPRESCRIPTION"]
+
+  private var selectableDocumentTypes: [MRDocumentType] {
+    documentTypesList.filter { type in
+      type != MRDocumentType.typeAll && !Self.isExcluded(type)
+    }
+  }
+
+  private static func isExcluded(_ type: MRDocumentType?) -> Bool {
+    guard let id = type?.id else { return false }
+    return excludedDocumentTypeIds.contains(id)
+  }
+
   private func typeOfDocumentPickerView() -> some View {
     HStack {
       Text("Type of Record")
@@ -199,7 +214,7 @@ extension EditBottomSheetView {
       Spacer()
       Picker("", selection: $selectedDocumentType) {
         Text("Select").tag(nil as MRDocumentType?) // Empty selection
-        ForEach(documentTypesList.filter { $0 != MRDocumentType.typeAll}, id: \.self) { type in
+        ForEach(selectableDocumentTypes, id: \.self) { type in
           Text(type.filterName)
             .tag(type)
             .font(.footnote)
