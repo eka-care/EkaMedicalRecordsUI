@@ -59,6 +59,10 @@ final class FileHelper {
         if let pdfData = try? Data(contentsOf: url) {
           documentTypes.append(.pdf(data: pdfData))
         }
+      } else if path.lowercased().hasSuffix(FileType.markdown.fileExtension) {
+        if let text = try? String(contentsOf: url, encoding: .utf8) {
+          documentTypes.append(.markdown(text: text))
+        }
       } else if path.lowercased().hasSuffix(".jpg") || path.lowercased().hasSuffix(".jpeg") || path.lowercased().hasSuffix(".png") {
         if let image = UIImage(contentsOfFile: fullPath) {
           documentTypes.append(.image(uiImage: image))
